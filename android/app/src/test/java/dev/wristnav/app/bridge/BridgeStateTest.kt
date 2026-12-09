@@ -45,4 +45,21 @@ class BridgeStateTest {
         state.markStopped()
         assertEquals(false, state.snapshot().running)
     }
+
+    @Test
+    fun `nextSeq is monotonic`() {
+        val state = BridgeState()
+        assertEquals(1, state.nextSeq())
+        assertEquals(2, state.nextSeq())
+        assertEquals(2, state.navStateJson().first)
+    }
+
+    @Test
+    fun `stores bundle and location json`() {
+        val state = BridgeState()
+        state.setBundle("""{"type":"bundle"}""")
+        state.setLocation("""{"lat":31.6,"lon":-8.0}""")
+        assertEquals("""{"type":"bundle"}""", state.bundleJson())
+        assertEquals("""{"lat":31.6,"lon":-8.0}""", state.locationJson())
+    }
 }

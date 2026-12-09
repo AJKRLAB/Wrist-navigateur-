@@ -13,12 +13,16 @@ carries route, location and turn-by-turn state.
 | Piece | State |
 |---|---|
 | Protocol v1 (envelope, route chunks, freshness, error codes) | **Implemented**, 17 Node tests pass |
-| Android bridge server (`127.0.0.1:8765`, `/v1/ping`, `/v1/state`, `/v1/route/{id}`) | **Implemented**, 9 JVM tests pass + APK builds; device run pending |
-| Watch side service (ZML, fetch loopback, ping/state/route) | **Implemented**, builds; real-device run pending |
-| Watch shell + bridge status page | **Implemented**, builds; real-device run pending |
+| Real-data bundle pipeline (`shared/map`, `services/mapdata`: Nominatim-MA → OSRM → OSM streets → nav panel) | **Implemented**, 13 Node tests pass; live Marrakech → Koutoubia run verified |
+| Android bridge server (`127.0.0.1:8765`, `/v1/ping`, `/v1/state`, `/v1/route/{id}`, `/v1/bundle`, `POST /v1/location`, `POST /v1/destination`) | **Partially implemented** (Phase 2 rewrite); APK build in progress |
+| Watch side service (ZML, fetch loopback, ping/state/route/bundle) | **Implemented**, builds; real-device run pending |
+| Watch map page (CANVAS streets + blue route + live location + next-turn panel) | **Implemented**, builds; device fps/memory NOT TESTED |
 | CANVAS render benchmark (300 streets, live fps/draw time) | **Implemented**, builds; real-device measurement pending |
-| Android navigation app / MapLibre / routing UI | **Not started** (Phase 2, after the gate) |
+| Android navigation UI (search, route card, start) | **Partially implemented**; no live GPS stream yet |
 | Backend dev stack (OSRM, Photon, raster tiles) | **Experimental**, compose written; Docker absent, untested |
+
+Scope note: this MVP is **Morocco-only** (geocoding restricted with
+`countrycodes=ma`); the default start location is Marrakech medina.
 
 Nothing is called "working" until it runs on the real watch. The bridge and canvas
 spikes are the gate to Phase 2.

@@ -64,7 +64,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         server = try {
-            BridgeServer(this, state).also {
+            BridgeServer(state).also {
                 it.start(5_000, false)
                 state.markStarted()
             }

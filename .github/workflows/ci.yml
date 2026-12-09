@@ -26,8 +26,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Protocol and geo tests
-        run: node --test shared/geo/test/geo.test.mjs shared/protocol/test/protocol.test.mjs
+      - name: Protocol, geo, map and bridge tests
+        run: node --test shared/geo/test/geo.test.mjs shared/protocol/test/protocol.test.mjs shared/map/test/mapbuild.test.mjs services/mapdata/test/bridge.test.mjs
 
   watch:
     runs-on: ubuntu-latest

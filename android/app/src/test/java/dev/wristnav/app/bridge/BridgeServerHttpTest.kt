@@ -90,6 +90,27 @@ class BridgeServerHttpTest {
         assertEquals("not_found", JSONObject(body).getString("error"))
     }
 
+    @Test
+    fun `bundle returns an empty renderable bundle when nothing is set`() {
+        val (code, body) = get("/v1/bundle")
+        assertEquals(200, code)
+        val json = JSONObject(body)
+        assertEquals(true, json.getBoolean("ok"))
+        val bundle = json.getJSONObject("bundle")
+        assertEquals("bundle", bundle.getString("type"))
+        assertEquals(1, bundle.getInt("v"))
+        assertEquals(0, bundle.getJSONArray("streets").length())
+    }
+
+    @Test
+    fun `bundle returns the stored bundle after it is set`() {
+        state.setBundle("""{"v":1,"type":"bundle","streets":[{"major":true,"points":[[31.6,-8.0],[31.61,-8.01]]}]}""")
+        val (code, body) = get("/v1/bundle")
+        assertEquals(200, code)
+        val bundle = JSONObject(body).getJSONObject("bundle")
+        assertEquals(1, bundle.getJSONArray("streets").length())
+    }
+
     private fun get(path: String): Pair<Int, String> {
         val connection = URL("http://127.0.0.1:$port$path").openConnection() as HttpURLConnection
         connection.connectTimeout = 2_000

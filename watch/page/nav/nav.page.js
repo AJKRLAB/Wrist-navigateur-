@@ -1,3 +1,4 @@
+import { BasePage } from '@zeppos/zml/base-page'
 import { createWidget, widget, align, text_style, prop } from '@zos/ui'
 import { setPageBrightTime } from '@zos/display'
 import { back } from '@zos/router'
@@ -18,18 +19,16 @@ const COLORS = {
   red: 0xef4444,
 }
 
-Page({
+Page(BasePage({
   name: 'nav.page',
 
-  init() {
+  build() {
     this.bundle = null
     this.zoom = 1.0   // pixels per degree (computed from bbox)
     this.cx = 0       // center lon
     this.cy = 0       // center lat
     this.following = true
-  },
 
-  build() {
     createWidget(widget.FILL_RECT, { x: 0, y: 0, w: SIZE, h: SIZE, color: COLORS.bg })
 
     this.canvas = createWidget(widget.CANVAS, { x: 0, y: 0, w: SIZE, h: SIZE })
@@ -117,18 +116,33 @@ Page({
 
   applyView() {
     const b = this.bundle
-    if (b && b.bbox && Array.isArray(b.bbox)) {
-      const [minLat, minLon, maxLat, maxLon] = b.bbox
+    let bbox = b && Array.isArray(b.bbox) ? b.bbox : null
+    // Fallback: derive bbox from route geometry + live location.
+    if (!bbox && b) {
+      let minLat = 90, minLon = 180, maxLat = -90, maxLon = -180
+      const add = (lat, lon) => {
+        if (lat < minLat) minLat = lat
+        if (lat > maxLat) maxLat = lat
+        if (lon < minLon) minLon = lon
+        if (lon > maxLon) maxLon = lon
+      }
+      if (b.route && Array.isArray(b.route.geometry)) {
+        for (const p of b.route.geometry) add(p[0], p[1])
+      }
+      if (b.location && b.location.lat != null) add(b.location.lat, b.location.lon)
+      if (minLat <= maxLat) bbox = [minLat, minLon, maxLat, maxLon]
+    }
+    if (bbox) {
+      const [minLat, minLon, maxLat, maxLon] = bbox
       this.cx = (minLon + maxLon) / 2
       this.cy = (minLat + maxLat) / 2
       const spanLon = maxLon - minLon || 0.001
       const spanLat = maxLat - minLat || 0.001
-      // pixels per degree so the bbox fits with padding.
       const zLon = (SIZE - 40) / spanLon
-      const zLat = (SIZE - 140) / spanLat // leave room for nav panel
+      const zLat = (SIZE - 140) / spanLat // leave room for the nav panel
       this.zoom = Math.min(zLon, zLat)
     } else {
-      this.cx = 0; this.cy = 0; this.zoom = 1.0
+      this.cx = -7.99; this.cy = 31.63; this.zoom = 60000
     }
   },
 
@@ -218,4 +232,4 @@ Page({
       text: `Remaining\n${remaining}`, color: COLORS.cyan,
     })
   },
-})
+}))
