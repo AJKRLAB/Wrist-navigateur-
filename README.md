@@ -33,6 +33,7 @@ spikes are the gate to Phase 2.
 | [`documentation/TECHNICAL_FEASIBILITY.md`](documentation/TECHNICAL_FEASIBILITY.md) | Verified vs unverified capabilities, architecture, risks |
 | [`documentation/DEVELOPMENT.md`](documentation/DEVELOPMENT.md) | Pinned toolchain, build/run/install commands |
 | [`documentation/COMMUNICATION_PROTOCOL.md`](documentation/COMMUNICATION_PROTOCOL.md) | Bridge protocol v1 and HTTP endpoints |
+| [`documentation/TESTING.md`](documentation/TESTING.md) | Automated suites and the manual device-test checklist |
 | [`android/README.md`](android/README.md) | Android bridge spike and tests |
 | [`watch/README.md`](watch/README.md) | Watch pages, build, developer-mode install |
 | [`backend/README.md`](backend/README.md) | Self-hosted Andorra dev stack |
