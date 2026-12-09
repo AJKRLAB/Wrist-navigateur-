@@ -86,6 +86,12 @@ cd android
 The debug APK is written to
 `android/app/build/outputs/apk/debug/app-debug.apk`.
 
+If Gradle fails with `AccessDeniedException` under `app/build` (seen once on
+this machine after killing a build mid-compile), a Windows handle is still open
+on an intermediate directory. Close the IDE/Gradle/Kotlin daemons, delete
+`android/app/build`, and rebuild; if the folder still cannot be removed, reboot
+or build a clean clone. This is a local file-lock problem, not an app bug.
+
 The Phase 1 app is the **bridge spike**, not the final product: it starts a
 NanoHTTPD server on `127.0.0.1:8765` and shows the request count. The real
 navigation UI starts in Phase 2.
