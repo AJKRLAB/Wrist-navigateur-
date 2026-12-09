@@ -264,7 +264,11 @@ class RouteRepository private constructor(
     private fun extractStreets(osm: Pair<Map<String, JSONArray>, List<OsmWay>>,
                                centerLat: Double, centerLon: Double, bbox: String): List<Map<String, Any?>> {
         val (nodes, ways) = osm
-        val [minLonS, minLatS, maxLonS, maxLatS] = bbox.split(",").map { it.toDouble() }
+        val bounds = bbox.split(",").map { it.toDouble() }
+        val minLonS = bounds[0]
+        val minLatS = bounds[1]
+        val maxLonS = bounds[2]
+        val maxLatS = bounds[3]
         val streets = mutableListOf<Map<String, Any?>>()
         for (way in ways) {
             val highway = way.tags["highway"] ?: continue
@@ -293,15 +297,19 @@ class RouteRepository private constructor(
         if (streets.size <= maxStreets) return streets
         val mPerDegLat = 111320.0
         val mPerDegLon = 111320.0 * Math.cos(centerLat * Math.PI / 180.0)
-        val ranked = streets.mapIndexed { i, s ->
+        data class Ranked(val major: Int, val dist: Double, val street: Map<String, Any?>)
+        val ranked = streets.map { s ->
             val pts = s["points"] as JSONArray
             val p = pts.getJSONArray(0)
             val dLat = (p.getDouble(0) - centerLat) * mPerDegLat
             val dLon = (p.getDouble(1) - centerLon) * mPerDegLon
-            val major = if (s["major"] as Boolean) 0 else 1
-            Pair(major to Math.hypot(dLat, dLon) to i, s)
-        }.sortedBy { (k, _) -> k.first to k.second }
-        return ranked.take(maxStreets).map { it.second }
+            Ranked(
+                major = if (s["major"] as Boolean) 0 else 1,
+                dist = Math.hypot(dLat, dLon),
+                street = s,
+            )
+        }.sortedWith(compareBy({ it.major }, { it.dist }))
+        return ranked.take(maxStreets).map { it.street }
     }
 
     private fun isMajor(highway: String): Boolean =

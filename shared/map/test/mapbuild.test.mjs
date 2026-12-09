@@ -82,6 +82,23 @@ test('buildBundle has route, streets, location and a nav panel', () => {
   assert.ok(Array.isArray(bundle.bbox) && bundle.bbox.length === 4);
 });
 
+test('bundle exposes exactly the fields the watch page reads', () => {
+  const route = routeFromOsrm(fixtures.OSRM_ROUTE, { destination: fixtures.DESTINATION })
+  const streets = extractStreets(parseOsmXml(fixtures.OSM_XML))
+  const location = { lat: 48.8566, lon: 2.3522, accuracy: 9, ts: Date.now(), source: 'phone' }
+  const bundle = buildBundle({ route, streets, location })
+
+  // watch/page/nav/nav.page.js reads these:
+  assert.ok(bundle.bbox && bundle.bbox.length === 4)
+  assert.ok(Array.isArray(bundle.route.geometry))
+  assert.ok(bundle.streets.every((s) => Array.isArray(s.points) && typeof s.major === 'boolean'))
+  assert.equal(typeof bundle.location.lat, 'number')
+  assert.equal(typeof bundle.location.lon, 'number')
+  assert.equal(typeof bundle.nav.nextStep.instruction, 'string')
+  assert.equal(typeof bundle.nav.distanceToNext, 'number')
+  assert.equal(typeof bundle.nav.remainingDistance, 'number')
+})
+
 test('bboxForRoute covers the whole geometry', () => {
   const route = routeFromOsrm(fixtures.OSRM_ROUTE, { destination: fixtures.DESTINATION });
   const bbox = bboxForRoute(route, null);

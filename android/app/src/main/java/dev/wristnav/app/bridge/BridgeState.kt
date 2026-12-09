@@ -1,8 +1,5 @@
 package dev.wristnav.app.bridge
 
-import org.json.JSONArray
-import org.json.JSONObject
-
 /**
  * Thread-safe in-memory state for the Phase 1 loopback spike.
  * Product code (P2-08) replaces this with the navigation repository.
