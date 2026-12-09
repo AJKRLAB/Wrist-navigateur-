@@ -106,7 +106,8 @@ class RouteRepository private constructor(
             val pt = rawGeom.getJSONArray(i)
             geometry.put(JSONArray().put(pt.getDouble(1)).put(pt.getDouble(0))) // [lat, lon]
         }
-        val decGeom = decimate(geometry, 240)
+        val geomList = (0 until geometry.length()).map { geometry.getJSONArray(it) }
+        val decGeom = JSONArray(decimate(geomList, 240))
 
         val cumulative = cumulativeDistances(decGeom)
         val totalDist = route.optDouble("distance", 0.0)
@@ -146,7 +147,7 @@ class RouteRepository private constructor(
             put("geometry", decGeom)
             put("steps", steps)
             put("createdAt", System.currentTimeMillis())
-            put("cumulative", JSONArray(cumulative.joinToString(separator = ",", transform = { it.toString() })))
+            put("cumulative", JSONArray().apply { cumulative.forEach { put(it) } })
         }
     }
 
@@ -413,20 +414,18 @@ class RouteRepository private constructor(
     /** projectToRoute -> Triple(distanceAlong, distanceFromRoute, segmentIndex) */
     private fun projectToRoute(lat: Double, lon: Double, geometry: JSONArray, cumulative: List<Double>):
         Triple<Double, Double, Int> {
-        var bestDist = Double.MAX_VALUE; var bestSeg = 0; var bestAlong = 0.0
+        var bestDist = Double.MAX_VALUE; var bestSeg = 0; var bestT = 0.0
         for (i in 0 until geometry.length() - 1) {
             val a = geometry.getJSONArray(i); val b = geometry.getJSONArray(i + 1)
             val proj = projectOnSegment(lat, lon, a, b)
             if (proj.second < bestDist) {
-                bestDist = proj.second; bestSeg = i; bestAlong = proj.first
+                bestDist = proj.second; bestSeg = i; bestT = proj.first
             }
         }
         val segLen = cumulative[bestSeg + 1] - cumulative[bestSeg]
-        val along = cumulative[bestSeg] + bestFirst() * segLen // placeholder, recompute below
+        val along = cumulative[bestSeg] + bestT * segLen
         return Triple(along, bestDist, bestSeg)
     }
-
-    private fun bestFirst(): Double = 0.0 // placeholder (projectOnSegment returns t)
 
     /** projectOnSegment -> Triple(t, distance, snappedPoint) */
     private fun projectOnSegment(lat: Double, lon: Double, a: JSONArray, b: JSONArray): Triple<Double, Double, JSONArray> {
