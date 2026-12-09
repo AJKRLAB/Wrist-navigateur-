@@ -29,7 +29,7 @@ class BridgeServer(
                 path == "/v1/ping" -> json(Response.Status.OK, pingBody())
                 path == "/v1/state" -> json(
                     Response.Status.OK,
-                    stateBody(session.parms["since"]?.firstOrNull()),
+                    stateBody(session.parameters["since"]?.firstOrNull()),
                 )
                 path.startsWith("/v1/route/") -> routeResponse(path.removePrefix("/v1/route/"))
                 else -> json(

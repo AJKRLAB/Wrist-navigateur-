@@ -62,6 +62,15 @@ class BridgeServerHttpTest {
     }
 
     @Test
+    fun `malformed since falls back to zero`() {
+        state.setNavState("""{"state":"navigating","seq":1}""", 1)
+
+        val (code, body) = get("/v1/state?since=not-a-number")
+        assertEquals(200, code)
+        assertEquals(1, JSONObject(body).getJSONArray("messages").length())
+    }
+
+    @Test
     fun `route endpoint returns a stored route and 404 otherwise`() {
         state.setRoute("route_1", """{"routeId":"route_1","profile":"foot"}""")
 
