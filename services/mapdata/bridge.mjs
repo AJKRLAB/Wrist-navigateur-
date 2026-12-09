@@ -111,8 +111,8 @@ export function createBridge({ integrations = realIntegrations, mapbuild = realM
   async function setDestination({ query, lat, lon, profile } = {}) {
     if (profile) state.profile = profile;
     if (!state.location) {
-      // Default start: a fixed point (caller should setLocation first for real use).
-      state.location = { lat: 48.8566, lon: 2.3522, accuracy: 10, ts: Date.now(), source: 'phone' };
+      // Default start: Marrakech medina (caller normally sets a real GPS fix first).
+      state.location = { lat: 31.6295, lon: -7.9811, accuracy: 10, ts: Date.now(), source: 'phone' };
     }
     let dest = null;
     if (lat != null && lon != null) {

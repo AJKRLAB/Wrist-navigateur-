@@ -13,6 +13,15 @@
 
 const DEFAULT_UA = 'WristNavigator/0.1 (dev MVP; contact: dev@wristnavigator.local)';
 
+// Morocco-only for this MVP: geocoding is restricted to the country and
+// destinations outside these bounds are rejected.
+export const MOROCCO_BBOX = { minLat: 27.0, maxLat: 36.0, minLon: -13.5, maxLon: -0.9 };
+
+export function inMorocco(lat, lon) {
+  return lat >= MOROCCO_BBOX.minLat && lat <= MOROCCO_BBOX.maxLat &&
+    lon >= MOROCCO_BBOX.minLon && lon <= MOROCCO_BBOX.maxLon;
+}
+
 export class HttpError extends Error {
   constructor(url, status, body) {
     super(`HTTP ${status} for ${url}`);
@@ -40,21 +49,23 @@ async function fetchText(url, { method = 'GET', headers = {}, body, timeoutMs = 
   }
 }
 
-/** Geocode a free-text query. Returns [{name, address, lat, lon}] (max limit). */
+/** Geocode a free-text query, restricted to Morocco. Returns [{name, address, lat, lon}]. */
 export async function geocode(query, { limit = 5, language = 'en', ua = DEFAULT_UA } = {}) {
-  const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=jsonv2&limit=${limit}&addressdetails=1&accept-language=${language}`;
+  const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=jsonv2&limit=${limit}&addressdetails=1&countrycodes=ma&accept-language=${language}`;
   const json = JSON.parse(await fetchText(url, { headers: { Accept: 'application/json' }, ua }));
-  return json.map((item) => ({
-    name: (item.display_name || '').split(',')[0] || item.display_name,
-    address: item.display_name || '',
-    lat: parseFloat(item.lat),
-    lon: parseFloat(item.lon),
-  }));
+  return json
+    .map((item) => ({
+      name: (item.display_name || '').split(',')[0] || item.display_name,
+      address: item.display_name || '',
+      lat: parseFloat(item.lat),
+      lon: parseFloat(item.lon),
+    }))
+    .filter((r) => inMorocco(r.lat, r.lon));
 }
 
-/** Reverse geocode a coordinate to a short place name (best effort). */
+/** Reverse geocode a coordinate to a short place name (best effort, Morocco). */
 export async function reverseGeocode(lat, lon, { ua = DEFAULT_UA } = {}) {
-  const url = `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=jsonv2`;
+  const url = `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=jsonv2&countrycodes=ma`;
   const json = JSON.parse(await fetchText(url, { headers: { Accept: 'application/json' }, ua }));
   const a = json.address || {};
   return a.road || a.suburb || a.neighbourhood || a.city || json.display_name || 'Current location';
