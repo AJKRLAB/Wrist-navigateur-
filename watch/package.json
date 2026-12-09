@@ -1,0 +1,18 @@
+{
+  "name": "wrist-navigator-watch",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Wrist Navigator — Zepp OS Mini Program for Amazfit Active 2",
+  "type": "module",
+  "scripts": {
+    "build": "zeus build",
+    "dev": "zeus dev",
+    "preview": "zeus preview"
+  },
+  "dependencies": {
+    "@zeppos/zml": "^0.0.50"
+  },
+  "devDependencies": {
+    "@zeppos/device-types": "^4.0.0"
+  }
+}

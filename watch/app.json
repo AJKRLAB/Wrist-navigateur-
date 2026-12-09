@@ -1,0 +1,52 @@
+{
+  "configVersion": "v3",
+  "app": {
+    "appId": 1030001,
+    "appName": "Wrist Navigator",
+    "appType": "app",
+    "version": {
+      "code": 1,
+      "name": "0.1.0"
+    },
+    "icon": "icon.png",
+    "vender": "AJKRLAB",
+    "description": "Phone-guided navigation for Amazfit Active 2",
+    "cover": ["icon.png"]
+  },
+  "permissions": ["device:os.geolocation", "device:os.local_storage"],
+  "runtime": {
+    "apiVersion": {
+      "compatible": "3.6",
+      "target": "4.2",
+      "minVersion": "3.6"
+    }
+  },
+  "debug": false,
+  "targets": {
+    "active-2": {
+      "module": {
+        "page": {
+          "pages": ["page/index/index.page", "page/nav/nav.page", "page/spike/spike.page"]
+        },
+        "app-side": {
+          "path": "app-side/index"
+        }
+      },
+      "platforms": [
+        {
+          "name": "active-2",
+          "deviceSource": 8913159,
+          "st": "r",
+          "sr": "w466"
+        }
+      ],
+      "designWidth": 466
+    }
+  },
+  "i18n": {
+    "en-US": {
+      "appName": "Wrist Navigator"
+    }
+  },
+  "defaultLanguage": "en-US"
+}
