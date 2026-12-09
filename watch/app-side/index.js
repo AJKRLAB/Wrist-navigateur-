@@ -96,6 +96,18 @@ AppSideService(
         return
       }
 
+      if (method === 'bundle') {
+        getJson('/v1/bundle')
+          .then(({ status, body }) => {
+            if (status !== 200) throw new Error(`HTTP ${status}`)
+            reply(null, { ok: true, bundle: body.bundle })
+          })
+          .catch((error) => {
+            reply(null, { ok: false, error: String(error && error.message ? error.message : error) })
+          })
+        return
+      }
+
       reply(null, { ok: false, error: `unknown method: ${method}` })
     },
 

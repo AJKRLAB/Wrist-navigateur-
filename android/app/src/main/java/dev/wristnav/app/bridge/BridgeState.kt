@@ -1,5 +1,8 @@
 package dev.wristnav.app.bridge
 
+import org.json.JSONArray
+import org.json.JSONObject
+
 /**
  * Thread-safe in-memory state for the Phase 1 loopback spike.
  * Product code (P2-08) replaces this with the navigation repository.
@@ -22,6 +25,8 @@ class BridgeState {
     private var routeJson: String? = null
     private var navSeq = 0
     private var navJson = """{"state":"idle","seq":0}"""
+    private var bundleJson: String? = null
+    private var locationJson: String? = null
 
     fun markStarted() {
         synchronized(lock) {
@@ -51,6 +56,18 @@ class BridgeState {
     fun routeJson(id: String): String? = synchronized(lock) {
         if (routeId == id) routeJson else null
     }
+
+    fun setBundle(json: String) {
+        synchronized(lock) { bundleJson = json }
+    }
+
+    fun bundleJson(): String? = synchronized(lock) { bundleJson }
+
+    fun setLocation(json: String) {
+        synchronized(lock) { locationJson = json }
+    }
+
+    fun locationJson(): String? = synchronized(lock) { locationJson }
 
     fun setNavState(json: String, seq: Int) {
         synchronized(lock) {
