@@ -75,7 +75,7 @@ Goal: retire the risks that could invalidate the whole design before writing the
 | P2-05 | Map screen | MapLibre interactive map: zoom/pan, markers, route line, attribution, recenter, fit route, styles | Manual + UI test | TODO |
 | P2-06 | Routing client | OSRM client: origin/destination/profile, geometry, distance, duration, steps, alternatives; typed errors/timeouts | Mock-server tests | TODO |
 | P2-07 | Route planning UI | Route card, profiles (walk/cycle; drive only if engine profile enabled), alternatives, start button | Manual | TODO |
-| P2-08 | Bridge server | Local HTTP server `127.0.0.1` + token guard, `/v1/ping`, `/v1/state`, `/v1/route/{id}`, delta cursor; lifecycle bound to FGS | Integration test from PC + spike | **IN PROGRESS** — endpoints incl. `/v1/bundle`, `POST /v1/location`, `POST /v1/destination` implemented; APK build pending; token guard + FGS still TODO |
+| P2-08 | Bridge server | Local HTTP server `127.0.0.1` + token guard, `/v1/ping`, `/v1/state`, `/v1/route/{id}`, delta cursor; lifecycle bound to FGS | Integration test from PC + spike | **IN PROGRESS** — endpoints incl. `/v1/bundle`, `POST /v1/location`, `POST /v1/destination` implemented; APK build verified (10.1 MB); JVM tests running; token guard + FGS still TODO |
 | P2-09 | Watch pairing/status | Watch connection state, "Send to watch", retry, error explanations | Manual with watch | TODO |
 | P2-10 | Settings | Units, map style, travel mode, voice (phone), rerouting toggle, offline manager, privacy, clear data | Manual + unit | TODO |
 | P2-11 | Saved places/history | Room storage, rename/delete/clear, recents limit | Unit tests | TODO |

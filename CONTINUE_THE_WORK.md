@@ -29,10 +29,12 @@ Morocco-only scope; default start = Marrakech medina (31.6295, -7.9811).
 - **Morocco-only geocoding**: Nominatim restricted with `countrycodes=ma` in
   `services/mapdata/integrations.mjs` (Node) and `RouteRepository.kt` (Android).
 
+- **Android APK builds**: `:app:assembleDebug` → BUILD SUCCESSFUL (9m51s in
+  `%TEMP%\wristnav-build`). APK 10.1 MB copied to `artifacts/` (git-ignored).
+- **Watch JS parses**: `node --check` clean on all watch JS files.
+
 ### Built but NOT yet verified
-- **Android APK**: Phase 2 UI + bridge + route repository are written, but the
-  Kotlin compile had not succeeded at handoff time. See §3 for the current build
-  state, the memory workaround, and the exact next command.
+- **Android JVM tests**: running at handoff time (see §3).
 - **Phone ↔ watch round trip**: side service fetches the Android loopback
   server and relays over ZML. This is UNVERIFIED on real hardware (needs the
   watch + phone). Do not mark it working until it runs on device.
@@ -101,26 +103,24 @@ $env:JAVA_HOME   = "$env:LOCALAPPDATA\wristnav-tools\jdk\jdk-17.0.21.1+2"
 $env:ANDROID_HOME = "$env:LOCALAPPDATA\wristnav-tools\android-sdk"
 ```
 
-**Next command** (in `%TEMP%\wristnav-build\android` after syncing the latest
+**Build commands** (in `%TEMP%\wristnav-build\android` after syncing
 `android/app/src` from the repo):
 
 ```
-.\gradlew.bat :app:assembleDebug --no-daemon
+.\gradlew.bat :app:assembleDebug --no-daemon        # BUILD SUCCESSFUL (verified)
+.\gradlew.bat :app:testDebugUnitTest --no-daemon    # running at handoff
 ```
 
-At handoff, a compile run was in flight after these fixes were applied:
-- `MainActivity`: missing `Row` import.
+Compile fixes that got it green (all applied in the repo):
+- `MainActivity`: missing `Row`, `getValue`, `setValue` imports.
 - `RouteRepository`: JSONArray→List for decimation, cumulative distances as a
-  proper JSONArray, and a real `t` in `projectToRoute` (the placeholder returned 0).
-- `BridgeServer`: rewritten to remove private-field access (`navSeq` →
-  `state.nextSeq()`), nullable query handling, and helper overload issues.
+  proper JSONArray, a real `t` in `projectToRoute`, `Comparable` sort in
+  `capStreets`, and no List destructuring (use explicit indexing).
+- `BridgeServer`: no private-field access (`state.nextSeq()`), nullable query
+  handling, helper overload cleanup, no `Context` parameter (keeps JVM tests).
 
-**If compile still fails**: read the `error:` lines, fix, re-sync only the
-changed `.kt` files into `%TEMP%\wristnav-build\android\app\src\main\java\...`,
-and rebuild. Do not mark Android done until `assembleDebug` produces an APK.
-
-Once green, copy the APK to `artifacts/wrist-navigator-debug.apk` (git-ignored)
-and update `PLAN.md` (P2 tasks) + `README.md` + `ROADMAP.md`.
+**Next**: get the JVM test result, copy the APK to `artifacts/`, then move to
+real-device round-trip testing (§4.3).
 
 ---
 
