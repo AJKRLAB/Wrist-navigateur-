@@ -44,7 +44,7 @@ Goal: retire the risks that could invalidate the whole design before writing the
 | P1-04 | **Bridge spike B — BLE GATT fallback** | Watch `mst*` connects to an Android GATT server, exchanges a payload both ways; coexistence with the Zepp connection observed | Spike app + log | P1-02 | TODO — only if P1-03 fails |
 | P1-05 | Watch render spike | CANVAS draws ~300 street segments + route at ≥10 fps; memory stable for 5 min; raster fallback measured | Spike page + measurements | P1-02 | **IN PROGRESS** — `watch/page/spike/spike.page.js` builds; real-device fps/memory pending |
 | P1-06 | Watch limits measurement | Storage quota, max image size, ZML payload ceiling, screen-on drain measured on device | Measurement table in feasibility doc | P1-03/05 | TODO — needs real watch |
-| P1-07 | Toolchain bootstrap | Android SDK/JDK/Gradle and Zeus CLI versions pinned; watch Developer Mode + preview flow documented | `documentation/DEVELOPMENT.md` commands verified | P1-01 | **DONE** — Zeus build passes; Android 9 JVM tests + APK verified in a clean clone; `zeus preview` install remains part of P1-03 |
+| P1-07 | Toolchain bootstrap | Android SDK/JDK/Gradle and Zeus CLI versions pinned; watch Developer Mode + preview flow documented | `documentation/DEVELOPMENT.md` commands verified | P1-01 | **DONE** — Zeus build passes; Android 13 JVM tests + APK verified from a clean copy of the current source; `zeus preview` install remains part of P1-03 |
 | P1-08 | Backend dev stack | Docker compose: OSRM foot/bike/car, tile server, Photon; sample region import script | `docker compose up` + curl route/search | P1-02 | **IN PROGRESS** — compose/scripts written; Docker absent, NOT TESTED |
 | P1-09 | Protocol v1 + schemas | Versioned envelope, message types, chunking, error codes, JSON Schema; sample payloads | Schema validation tests | P1-02 | **DONE** — schema + helpers + 17 tests pass |
 | P1-10 | Architecture decision record | ADR: selected bridge, map tier, routing, storage budgets; feasibility doc updated with spike results | `documentation/ARCHITECTURE.md` | P1-03…09 | **IN PROGRESS** — draft ADR written; accepted only after device spikes |
@@ -68,14 +68,14 @@ Goal: retire the risks that could invalidate the whole design before writing the
 
 | ID | Task | Acceptance criteria | Verification | Status |
 |---|---|---|---|---|
-| P2-01 | Android project skeleton | Kotlin + Compose, minSdk 26, modules `app/data/domain/maps/routing/offline/communication`, builds | `./gradlew :app:assembleDebug` | TODO |
+| P2-01 | Android project skeleton | Kotlin + Compose, minSdk 26, modules `app/data/domain/maps/routing/offline/communication`, builds | `./gradlew :app:assembleDebug` | **IN PROGRESS** — app module builds; feature modules not created |
 | P2-02 | Design system | Colors/typography/components matching the spec; app icon + splash | Screenshot review | TODO |
-| P2-03 | Home screen | Logo, "Where do you want to go?", map preview, recents, saved, watch status, settings | Manual UI test | TODO |
-| P2-04 | Search | Place/address/coordinates; results with name, address, distance; save result; copy coords; policy-compliant geocoder client | Unit tests + live query | TODO |
+| P2-03 | Home screen | Logo, "Where do you want to go?", map preview, recents, saved, watch status, settings | Manual UI test | **IN PROGRESS** — Compose search/route card exists; no map preview, recents, saved, or watch status |
+| P2-04 | Search | Place/address/coordinates; results with name, address, distance; save result; copy coords; policy-compliant geocoder client | Unit tests + live query | **IN PROGRESS** — Morocco-restricted Nominatim query exists; no result-selection UI |
 | P2-05 | Map screen | MapLibre interactive map: zoom/pan, markers, route line, attribution, recenter, fit route, styles | Manual + UI test | TODO |
-| P2-06 | Routing client | OSRM client: origin/destination/profile, geometry, distance, duration, steps, alternatives; typed errors/timeouts | Mock-server tests | TODO |
-| P2-07 | Route planning UI | Route card, profiles (walk/cycle; drive only if engine profile enabled), alternatives, start button | Manual | TODO |
-| P2-08 | Bridge server | Local HTTP server `127.0.0.1` + token guard, `/v1/ping`, `/v1/state`, `/v1/route/{id}`, delta cursor; lifecycle bound to FGS | Integration test from PC + spike | **IN PROGRESS** — endpoints incl. `/v1/bundle`, `POST /v1/location`, `POST /v1/destination` implemented; APK build verified (10.1 MB); JVM tests running; token guard + FGS still TODO |
+| P2-06 | Routing client | OSRM client: origin/destination/profile, geometry, distance, duration, steps, alternatives; typed errors/timeouts | Mock-server tests | **IN PROGRESS** — real OSRM foot route + protocol geometry/steps exist; alternatives and typed errors remain |
+| P2-07 | Route planning UI | Route card, profiles (walk/cycle; drive only if engine profile enabled), alternatives, start button | Manual | **IN PROGRESS** — route card/start exists; profile selection and alternatives remain |
+| P2-08 | Bridge server | Local HTTP server `127.0.0.1` + token guard, `/v1/ping`, `/v1/state`, `/v1/route/{id}`, delta cursor; lifecycle bound to FGS | Integration test from PC + spike | **IN PROGRESS** — endpoints incl. `/v1/bundle`, `POST /v1/location`, `POST /v1/destination` implemented; 13 JVM tests pass + 10.1 MB APK; token guard + FGS still TODO |
 | P2-09 | Watch pairing/status | Watch connection state, "Send to watch", retry, error explanations | Manual with watch | TODO |
 | P2-10 | Settings | Units, map style, travel mode, voice (phone), rerouting toggle, offline manager, privacy, clear data | Manual + unit | TODO |
 | P2-11 | Saved places/history | Room storage, rename/delete/clear, recents limit | Unit tests | TODO |
@@ -90,14 +90,14 @@ of the watch, and the route can be sent over the selected bridge.
 
 | ID | Task | Acceptance criteria | Verification | Status |
 |---|---|---|---|---|
-| P3-01 | Zeus project skeleton | `watch/` app builds for Active 2 (API 4.2), target `active-2` using base source 8913159; `designWidth` 466 | `zeus build` + preview | TODO |
+| P3-01 | Zeus project skeleton | `watch/` app builds for Active 2 (API 4.2), target `active-2` using base source 8913159; `designWidth` 466 | `zeus build` + preview | **IN PROGRESS** — ZAB builds; preview/install pending |
 | P3-02 | Watch visual identity | Icon, colors, text sizes, keys mapping (2 keys); screen safe area | Preview screenshots | TODO |
 | P3-03 | App shell | Pages: Main, Navigation, Status/Errors; navigation works with keys/touch | Manual | TODO |
 | P3-04 | Side service + ZML | Side service registers, handshake initiated by watch, request/call with timeout, reconnect | Spike/gate P1-03 reused | **IN PROGRESS** — `bundle` method added; device round trip pending |
 | P3-05 | Main screen | Logo, watch-phone status, navigation status, open/sync actions | Manual | TODO |
 | P3-06 | Route receive/storage | Full route (geometry + steps) received in chunks, validated, persisted in `/data`, survives restart | Reboot test | TODO |
-| P3-07 | Watch map — Tier 0 | Route line, current position, destination marker, heading arrow; recenter/follow | Manual on device | **IN PROGRESS** — CANVAS map page implemented (streets, blue route, destination, live location, next-turn panel, follow toggle); builds; device fps/memory NOT TESTED |
-| P3-08 | Navigation panel | Next maneuver, distance to turn, remaining distance, ETA; large legible type | Manual | TODO |
+| P3-07 | Watch map — Tier 0 | Route line, current position, destination marker, heading arrow; recenter/follow | Manual on device | **IN PROGRESS** — CANVAS map page implemented (streets, blue route, destination, live location, next-turn panel, follow toggle); builds; fetches once plus manual Refresh, automatic polling absent, device fps/memory NOT TESTED |
+| P3-08 | Navigation panel | Next maneuver, distance to turn, remaining distance, ETA; large legible type | Manual | **IN PROGRESS** — CANVAS panel renders bundle nav fields; real-device legibility/updates pending |
 | P3-09 | Location source | Phone location primary (accuracy/age shown); watch GPS toggle (experimental, foreground only) | Manual + logs | TODO |
 | P3-10 | States/errors | All states from feasibility §4.4 visually distinct; stale data never shown as live | State matrix test | TODO |
 | P3-11 | Phase close-out | Build succeeds, install on real watch, README/ROADMAP, limitations, commit | Device evidence | TODO |
@@ -169,9 +169,8 @@ Critical path: **P1-03 (bridge) + P1-05 (watch render) → P3-06 route receive �
 
 ## 8. Immediate next actions
 
-1. **P1-07 close-out:** finish the Android build/test, then run `zeus preview`
-   and record the install result.
-2. **P1-03 device test:** install the Android APK and the watch package; tap
+1. **Android continuous GPS:** implement a foreground navigation service with runtime permission/lifecycle handling, replace the fixed Marrakech fallback, and publish each valid phone fix to the bridge.
+2. **P1-03 device test:** install the current Android APK and watch package; tap
    **Test bridge**; record loopback/cleartext result and side-service lifetime.
 3. **P1-05 device test:** run **Render test** for 5 minutes; record fps, average
    and max draw time, and any crash/thermal behavior.
@@ -200,5 +199,6 @@ localhost bridge primary, BLE fallback spike, permissive licenses only for shipp
 | 2026-12-09 | P1-03 | Android NanoHTTPD bridge + watch side service/ZML; `BridgeServerHttpTest` covers all endpoints; real-device test pending |
 | 2026-12-09 | P1-05 | CANVAS render spike page with 300 synthetic streets and live fps/draw metrics; builds, device test pending |
 | 2026-12-09 | P1-08 | Andorra dev stack: OSRM foot/bike/car, Photon, raster tiles, prepare script; Docker absent, untested |
-| 2026-12-09 | P1-07 | Android 9 JVM tests pass and debug APK builds (clean clone, API 26/35); APK copied to `artifacts/`; main workspace `app/build` needed the lock workaround documented in DEVELOPMENT.md |
-| 2026-12-09 | P2-08/P3-04/P3-07 | Real-data pipeline (shared/map + services/mapdata, 13 tests), Morocco-only scope, Android bridge endpoints + nav UI, watch CANVAS map page + side-service bundle; Node 30/30 tests, watch ZAB builds; APK build pending |
+| 2026-12-09 | P1-07 | Android 13 JVM tests pass and current-source debug APK builds (clean copy, API 26/35); APK 10,115,584 bytes |
+| 2026-12-09 | P2-08/P3-04/P3-07 | Real-data pipeline, Morocco-only scope, Android bridge endpoints + nav UI, watch CANVAS map page + side-service bundle; Node 31/31 tests, watch ZAB 107,004 bytes |
+| 2026-12-09 | Real-data check | Marrakech `realcheck.mjs`: route 2748 m, 16 steps, 310 streets, 145 geometry points, nav panel computed |

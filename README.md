@@ -4,28 +4,28 @@ Phone-guided navigation for the **Amazfit Active 2 Premium** (Zepp OS 5 / API_LE
 an Android companion app, a native Zepp OS Mini Program, and a phone↔watch link that
 carries route, location and turn-by-turn state.
 
-> Status: **Phase 1 — spikes implemented, real-device validation pending.** There is
-> no product navigation UI yet. The plan is frozen only after the bridge and
-> watch-rendering spikes pass on real hardware.
+> Status: **Buildable Morocco-only MVP source, real-device validation pending.**
+> Android and watch packages build from the current source, but no phone/watch
+> integration, continuous GPS, or real-device rendering is claimed.
 
 ## What exists now
 
 | Piece | State |
 |---|---|
-| Protocol v1 (envelope, route chunks, freshness, error codes) | **Implemented**, 17 Node tests pass |
-| Real-data bundle pipeline (`shared/map`, `services/mapdata`: Nominatim-MA → OSRM → OSM streets → nav panel) | **Implemented**, 13 Node tests pass; live Marrakech → Koutoubia run verified |
-| Android bridge server (`127.0.0.1:8765`, `/v1/ping`, `/v1/state`, `/v1/route/{id}`, `/v1/bundle`, `POST /v1/location`, `POST /v1/destination`) | **Partially implemented** (Phase 2 rewrite); APK build in progress |
+| Protocol v1 (envelope, route chunks, freshness, error codes) | **Implemented**, 31 Node tests pass across protocol/geo/map/bridge |
+| Real-data bundle pipeline (`shared/map`, `services/mapdata`: Nominatim-MA → OSRM → OSM streets → nav panel) | **Implemented**, live Marrakech → Koutoubia smoke verified |
+| Android bridge server (`127.0.0.1:8765`, `/v1/ping`, `/v1/state`, `/v1/route/{id}`, `/v1/bundle`, `POST /v1/location`, `POST /v1/destination`) | **Partially implemented**; 13 JVM tests pass + current-source debug APK assembled |
 | Watch side service (ZML, fetch loopback, ping/state/route/bundle) | **Implemented**, builds; real-device run pending |
 | Watch map page (CANVAS streets + blue route + live location + next-turn panel) | **Implemented**, builds; device fps/memory NOT TESTED |
 | CANVAS render benchmark (300 streets, live fps/draw time) | **Implemented**, builds; real-device measurement pending |
-| Android navigation UI (search, route card, start) | **Partially implemented**; no live GPS stream yet |
+| Android navigation UI (search, route card, start) | **Partially implemented**; fixed Marrakech fallback, no continuous GPS stream |
 | Backend dev stack (OSRM, Photon, raster tiles) | **Experimental**, compose written; Docker absent, untested |
 
 Scope note: this MVP is **Morocco-only** (geocoding restricted with
 `countrycodes=ma`); the default start location is Marrakech medina.
 
 Nothing is called "working" until it runs on the real watch. The bridge and canvas
-spikes are the gate to Phase 2.
+spikes remain the device-validation gate.
 
 ## Documents
 
@@ -71,14 +71,17 @@ assets/         Icons and future screenshots
 ## Quick verification
 
 ```powershell
-# Protocol + geo tests
-node --test shared/geo/test/geo.test.mjs shared/protocol/test/protocol.test.mjs
+# All reference tests
+node --test shared/geo/test/geo.test.mjs shared/protocol/test/protocol.test.mjs shared/map/test/mapbuild.test.mjs services/mapdata/test/bridge.test.mjs
+
+# Marrakech real-data smoke test
+node services/mapdata/realcheck.mjs
 
 # Watch package
 cd watch; npm install; npx zeus build
 
 # Android (after JDK 17 + SDK 35, see documentation/DEVELOPMENT.md)
-cd android; .\gradlew.bat :app:testDebugUnitTest :app:assembleDebug
+cd android; .\gradlew.bat :app:testDebugUnitTest; .\gradlew.bat :app:assembleDebug
 ```
 
 ## Next gate

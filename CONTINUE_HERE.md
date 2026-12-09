@@ -4,7 +4,7 @@
 > continuing this project. It states exactly what is done, how to run it, what is
 > left, and the decisions already made. Keep it updated when you finish work.
 
-Last updated: 2026-12-09 (session: real-data MVP build, Morocco-only).
+Last updated: 2026-12-09 (session: current-source build verification, Morocco-only).
 
 ---
 
@@ -46,21 +46,24 @@ PowerShell execution policy blocks `npx`/npm scripts in pwsh. Use `cmd /c "..."`
 - `services/mapdata/bridge.mjs` — Node HTTP server on 127.0.0.1:8765 serving the watch pipeline: `GET /v1/ping`, `GET /v1/bundle`, `GET /v1/state?since=<n>`, `POST /v1/location`, `POST /v1/destination`. Returns the same bundle shape the Android app will expose.
 - `services/mapdata/serve.mjs` — CLI: `node services/mapdata/serve.mjs` (real online data) or `--fixture` (offline).
 - `services/mapdata/fixtures.mjs` — deterministic Paris grid + OSRM route for tests (NOT real Morocco data — keep as test-only, consider a Morocco fixture later).
-- `services/mapdata/realcheck.mjs` — manual real-data smoke test (Eiffel Tower example left in file — update to Morocco).
+- `services/mapdata/realcheck.mjs` — Marrakech real-data smoke test (Koutoubia route).
 - `shared/map/test/mapbuild.test.mjs` — 6 unit tests (simplify, decimate, parse OSM, extract streets, routeFromOsrm, computeNav, buildBundle, bboxForRoute).
 - `services/mapdata/test/bridge.test.mjs` — 5 bridge tests (ping, destination→bundle, state cursor, 400, 404).
 - `CONTINUE_HERE.md` (this file).
 
-### Verified real
+### Verified real (re-run 2026-12-09)
 - Nominatim geocoding: 200, Morocco filtered works
 - OSRM routing: `code: Ok`, distance/duration/steps returned, maneuvers parsed into instructions (turn left, arrive, etc.)
 - OSM main API: real street XML returned for a small bbox (~290 KB for Paris-sized box)
-- Full real pipeline (livecheck): route 5166 m, 14 steps, 420 streets (capped), nav panel computed
-- Unit tests: `node --test shared/map/test/mapbuild.test.mjs services/mapdata/test/bridge.test.mjs` → **13/13 pass**
+- Full Marrakech real pipeline (`node services/mapdata/realcheck.mjs`): route 2748 m, 16 steps, 310 streets, 145 geometry points, nav panel computed
+- Node reference tests: **31/31 pass**
+- Android current-source clean-copy build: **13 JVM tests pass**, debug APK assembled
+- Android APK: `artifacts/wrist-navigator-debug-current.apk`, 10,115,584 bytes, package `dev.wristnav.app`, minSdk 26, targetSdk 35
+- Watch current-source package: `watch/dist/1030001-Wrist_Navigator-0.1.0-20261209213938.zab`, 107,004 bytes
 
-### Pre-existing (Phase 1, already in repo, NOT verified on device)
-- `android/` — loopback bridge spike (NanoHTTPD 127.0.0.1:8765, `/v1/ping`, `/v1/state`, `/v1/route/{id}`), 9 JVM tests pass, debug APK builds
-- `watch/` — Zepp OS Mini Program: index page (bridge status + Test bridge), nav page (placeholder), spike page (CANVAS 300 synthetic streets), side service (fetches `/v1/ping`/`/v1/state`/`/v1/route` over ZML), `app.json` targets active-2 API 4.2 designWidth 466
+### Current source (NOT verified on device)
+- `android/` — Compose Morocco search/navigation screen, real Nominatim/OSRM/OSM repository, NanoHTTPD bridge endpoints `/v1/ping`, `/v1/state`, `/v1/route/{id}`, `/v1/bundle`, `/v1/location`, `/v1/destination`
+- `watch/` — Zepp OS Mini Program: index page, CANVAS navigation page consuming `/v1/bundle`, spike page, and side service `ping/state/route/bundle` methods
 - `shared/protocol/` — v1 JSON schema + JS helpers (validateMessage, chunkRoute/reassembleRoute, geo helpers) + 17 tests pass
 - `backend/` — docker-compose (OSRM, Photon, tiles), NOT TESTED (no Docker)
 - Docs: `TECHNICAL_FEASIBILITY.md`, `ARCHITECTURE.md`, `COMMUNICATION_PROTOCOL.md`, `DEVELOPMENT.md`, `PLAN.md`, `ROADMAP.md`, `README.md`
@@ -71,15 +74,15 @@ PowerShell execution policy blocks `npx`/npm scripts in pwsh. Use `cmd /c "..."`
 
 ### A. Android Phase 2 (immediate next) — do NOT skip
 
-The Android app still only shows the Phase 1 bridge status screen (`MainActivity`). It needs:
+The Android app now has a Compose search/navigation screen and a real-data repository. It still needs:
 
 1. **P2-01** Android project skeleton — already has build.gradle.kts (Kotlin+Compose, minSdk 26, SDK 35, nanohttpd dep). Good base.
-2. **P2-03 Home screen** — "Where do you want to go?", search field, watch connection status, send-to-watch button, map preview.
-3. **P2-04 Destination search** — query geocoding (Nominatim, Morocco-restricted) + results.
+2. **P2-03 Home screen** — search field exists, but there is no interactive map preview, recents/saved list, or watch connection status.
+3. **P2-04 Destination search** — query geocoding (Nominatim, Morocco-restricted) is implemented, but result selection/save/copy UI is not.
 4. **P2-05 Map screen** — MapLibre Native interactive map (zoom/pan, markers, route line, attribution).
 5. **P2-06 Routing client** — OSRM client producing the same protocol `route` shape as `routeFromOsrm()`.
 6. **P2-07 Route planning UI** — route card (walk/cycle profiles), alternatives, Start button.
-7. **P2-08 Bridge server** — upgrade `BridgeServer.kt` to serve `/v1/bundle`, `/v1/location`, `/v1/destination` (same as `bridge.mjs`), add per-install token guard (`X-WN-Token`), bind to Foreground Service so it survives screen off.
+7. **P2-08 Bridge server** — `/v1/bundle`, `/v1/location`, `/v1/destination` exist and match the Node/Zepp shapes, but token guard and Foreground Service lifetime are not implemented.
 8. **P2-09 Send to watch** — POST route to the bridge, watch receives it via side service `route` method.
 9. **P2-10 Settings** — units, map style, travel mode, voice, rerouting, offline manager, privacy, clear data.
 10. **P2-11 Saved places/history** — Room storage.
@@ -87,8 +90,8 @@ The Android app still only shows the Phase 1 bridge status screen (`MainActivity
 Reference implementation to port to Kotlin: `shared/map/mapbuild.mjs` (algorithms) + `services/mapdata/bridge.mjs` (endpoints). Mirror `integrations.mjs` clients on Android (OkHttp to Nominatim/OSRM/OSM).
 
 ### B. Watch Phase 3
-11. **P3-04 Side service** — add `bundle` method to `watch/app-side/index.js` (fetches `/v1/bundle`, replies to watch). Currently only ping/state/route.
-12. **P3-07 Watch map** — replace `watch/page/nav/nav.page.js` placeholder with a real CANVAS map: draw streets (from `bundle.streets`), blue route line (`bundle.route.geometry`), destination marker, live blue location marker (`bundle.location`), next-turn panel (`bundle.nav`), recenter/follow mode, zoom.
+11. **P3-04 Side service** — `bundle` method exists, but real-device loopback/timeout/reconnect behavior remains unverified.
+12. **P3-07 Watch map** — CANVAS map exists and consumes `bundle.streets`, `bundle.route.geometry`, `bundle.location`, and `bundle.nav`; it fetches once at page build and has a manual Refresh button. Automatic bundle polling is not implemented.
 13. **P3-08 Navigation panel** — next maneuver, distance to turn, remaining distance/ETA.
 14. **P3-06 Route receive/storage** — persist route in `/data`, survive restart.
 15. **P3-09 Location source** — phone primary via `location` messages from side service; watch GPS experimental toggle.
@@ -112,7 +115,7 @@ Run from repo root `C:\Users\pcuse\Downloads\wrist navigator`:
 ```
 # 1) Unit tests (offline, fast)
 node --test shared/geo/test/geo.test.mjs shared/protocol/test/protocol.test.mjs shared/map/test/mapbuild.test.mjs services/mapdata/test/bridge.test.mjs
-# expect: 30 tests pass (17 protocol/geo + 13 map/bridge)
+# expect: 31 tests pass
 
 # 2) Real-data pipeline smoke test (online)
 node services/mapdata/realcheck.mjs
@@ -128,9 +131,9 @@ node services/mapdata/serve.mjs --fixture       # offline fixtures
 
 # 4) Android build/test
 $env:JAVA_HOME = "$env:LOCALAPPDATA\wristnav-tools\jdk\jdk-17.0.21.1+2"
-$env:ANDROID_HOME = "$env:LOCALAPPDATA\android-sdk"
-cd android; .\gradlew.bat :app:testDebugUnitTest .\gradlew.bat :app:assembleDebug
-# expect: 9 JVM tests pass, APK produced
+$env:ANDROID_HOME = "$env:LOCALAPPDATA\wristnav-tools\android-sdk"
+cd android; .\gradlew.bat :app:testDebugUnitTest; .\gradlew.bat :app:assembleDebug
+# expect: 13 JVM tests pass, APK produced
 
 # 5) Watch package
 cd watch; npm install; npx --no-install zeus build   # writes watch/dist/*.zab
@@ -155,7 +158,7 @@ Windows PowerShell tip: `npm`/`npx` are blocked by execution policy — use
 
 ## 7. Files to touch next (checklist)
 
-- [ ] `services/mapdata/realcheck.mjs` — swap Eiffel Tower → Jemaa el-Fnaa / Marrakech
+- [x] `services/mapdata/realcheck.mjs` — Marrakech Koutoubia smoke test verified
 - [ ] `services/mapdata/fixtures.mjs` — optional: replace Paris fixture with Morocco grid (test-only)
 - [ ] `android/app/src/main/java/dev/wristnav/app/bridge/BridgeServer.kt` — add `/v1/bundle`, `/v1/location`, `/v1/destination`
 - [ ] `android/app/src/main/java/dev/wristnav/app/MainActivity.kt` — replace bridge status screen with real nav UI (search, map, route card, start)
@@ -178,4 +181,4 @@ Windows PowerShell tip: `npm`/`npx` are blocked by execution policy — use
 
 ---
 
-Good luck. The repo is clean, tests pass, and the real-data pipeline is proven in Node. The next session should start with Android P2-03 → P2-08, then watch P3-07.
+The current source compiles and the current Android/watch packages build. The next concrete task is to implement continuous phone GPS in a foreground service with runtime permission/lifecycle handling, then test it on a real Android phone. Do not label the fixed Marrakech coordinate as live GPS.
