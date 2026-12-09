@@ -1,0 +1,74 @@
+name: wrist-nav-dev
+
+# Development-only stack for a small OSM region (Andorra by default).
+# OSM data © OpenStreetMap contributors, ODbL 1.0.
+# Never point the app at tile.openstreetmap.org for bulk/offline downloads.
+
+services:
+  osrm-foot:
+    image: osrm/osrm-backend:v5.25.0
+    command: osrm-routed --algorithm mld /data/foot.osrm --port 5000
+    volumes:
+      - ./data/osrm:/data:ro
+    ports:
+      - "5001:5000"
+    restart: unless-stopped
+
+  osrm-bike:
+    image: osrm/osrm-backend:v5.25.0
+    command: osrm-routed --algorithm mld /data/bike.osrm --port 5000
+    volumes:
+      - ./data/osrm:/data:ro
+    ports:
+      - "5002:5000"
+    restart: unless-stopped
+
+  osrm-car:
+    image: osrm/osrm-backend:v5.25.0
+    command: osrm-routed --algorithm mld /data/car.osrm --port 5000
+    volumes:
+      - ./data/osrm:/data:ro
+    ports:
+      - "5003:5000"
+    restart: unless-stopped
+
+  # Unofficial image; pin the version. First start downloads the Andorra index.
+  photon:
+    image: rtuszik/photon-docker:2.5.0
+    environment:
+      REGION: andorra
+      UPDATE_STRATEGY: DISABLED
+      LOG_LEVEL: INFO
+    volumes:
+      - ./data/photon:/photon/data
+    ports:
+      - "2322:2322"
+    restart: unless-stopped
+
+  # Raster tiles for MapLibre dev use. Run the import once first:
+  #   docker compose --profile tools run --rm tiles-import
+  tiles:
+    image: overv/openstreetmap-tile-server:2.3.0
+    command: run
+    volumes:
+      - tiles-db:/data/database
+      - tiles-cache:/data/tiles
+    ports:
+      - "8080:80"
+    shm_size: "1gb"
+    restart: unless-stopped
+
+  tiles-import:
+    image: overv/openstreetmap-tile-server:2.3.0
+    command: import
+    profiles: ["tools"]
+    environment:
+      DOWNLOAD_PBF: https://download.geofabrik.de/europe/andorra-latest.osm.pbf
+    volumes:
+      - tiles-db:/data/database
+      - tiles-cache:/data/tiles
+    shm_size: "1gb"
+
+volumes:
+  tiles-db:
+  tiles-cache:

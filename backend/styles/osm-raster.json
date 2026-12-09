@@ -1,0 +1,27 @@
+{
+  "version": 8,
+  "name": "Wrist Navigator dev (OSM raster)",
+  "sources": {
+    "osm": {
+      "type": "raster",
+      "tiles": ["http://localhost:8080/tile/{z}/{x}/{y}.png"],
+      "tileSize": 256,
+      "minzoom": 0,
+      "maxzoom": 19,
+      "attribution": "© OpenStreetMap contributors"
+    }
+  },
+  "layers": [
+    {
+      "id": "background",
+      "type": "background",
+      "paint": { "background-color": "#0b1220" }
+    },
+    {
+      "id": "osm",
+      "type": "raster",
+      "source": "osm",
+      "paint": { "raster-opacity": 1 }
+    }
+  ]
+}
