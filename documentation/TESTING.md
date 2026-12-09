@@ -1,8 +1,8 @@
 # Testing
 
-Status: **Phase 1.** Only the protocol tests and the watch build are verified on
-this machine so far. Everything that needs a phone, a watch, or Docker is
-**NOT TESTED** and says so in the tables below.
+Status: **Phase 1.** Protocol tests, the watch build, the Android JVM tests, and
+the debug APK are verified on this machine. Everything that needs a phone, a
+watch, or Docker is **NOT TESTED** and says so in the tables below.
 
 The rule for this project: a task is `DONE` only when it builds, works, and is
 verified. Emulator output is not proof of watch behavior.
@@ -12,9 +12,9 @@ verified. Emulator output is not proof of watch behavior.
 | Suite | Command | Expected | Status |
 |---|---|---|---|
 | Protocol + geo | `node --test shared/geo/test/geo.test.mjs shared/protocol/test/protocol.test.mjs` | 17 pass, 0 fail | **PASS** |
-| Android unit + HTTP | `android\gradlew.bat :app:testDebugUnitTest` | `BridgeStateTest` + `BridgeServerHttpTest` pass | **RUNNING** (first build downloads deps) |
+| Android unit + HTTP | `android\gradlew.bat :app:testDebugUnitTest` | 9 tests pass (`BridgeStateTest` 4, `BridgeServerHttpTest` 5) | **PASS** |
 | Watch build | `cd watch; npx zeus build` | `.zab` in `watch/dist/` | **PASS** |
-| Android APK | `android\gradlew.bat :app:assembleDebug` | `app-debug.apk` | **RUNNING** (same build) |
+| Android APK | `android\gradlew.bat :app:assembleDebug` | `app-debug.apk` | **PASS** |
 | CI | GitHub Actions `ci.yml` | all three jobs green | **NOT TESTED** (no remote yet) |
 
 The Android HTTP test starts NanoHTTPD on an ephemeral loopback port and calls

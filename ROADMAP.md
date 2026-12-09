@@ -19,10 +19,10 @@ Phases and task IDs are defined in [`PLAN.md`](PLAN.md). This is the one-page vi
 - [x] Watch side service + bridge status page
 - [x] CANVAS render benchmark page
 - [x] Toolchain pinned and documented
-- [ ] Android build/test on this machine
+- [x] Android build/test on this machine (9 JVM tests + debug APK, clean-clone run)
 - [ ] Real-watch loopback test (HTTP vs HTTPS result)
 - [ ] Real-watch canvas fps/memory 5-minute run
 - [ ] Watch storage / ZML payload / battery measurements
 - [ ] Docker backend smoke test
-- [ ] Architecture decision record (`P1-10`)
-- [ ] CI green on a remote (`P1-11`)
+- [ ] Architecture decision record accepted (`P1-10`; draft exists, waits on device spikes)
+- [ ] CI green on a remote (`P1-11`; workflow written, no remote run yet)

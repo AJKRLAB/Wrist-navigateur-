@@ -13,7 +13,7 @@ carries route, location and turn-by-turn state.
 | Piece | State |
 |---|---|
 | Protocol v1 (envelope, route chunks, freshness, error codes) | **Implemented**, 17 Node tests pass |
-| Android bridge server (`127.0.0.1:8765`, `/v1/ping`, `/v1/state`, `/v1/route/{id}`) | **Implemented**, JVM HTTP tests; device run pending |
+| Android bridge server (`127.0.0.1:8765`, `/v1/ping`, `/v1/state`, `/v1/route/{id}`) | **Implemented**, 9 JVM tests pass + APK builds; device run pending |
 | Watch side service (ZML, fetch loopback, ping/state/route) | **Implemented**, builds; real-device run pending |
 | Watch shell + bridge status page | **Implemented**, builds; real-device run pending |
 | CANVAS render benchmark (300 streets, live fps/draw time) | **Implemented**, builds; real-device measurement pending |

@@ -83,8 +83,16 @@ cd android
 .\gradlew.bat :app:assembleDebug
 ```
 
-The debug APK is written to
-`android/app/build/outputs/apk/debug/app-debug.apk`.
+Verified on 2026-12-09: `9` JVM tests pass (`BridgeStateTest` 4,
+`BridgeServerHttpTest` 5) and `assembleDebug` produces a valid APK (package
+`dev.wristnav.app`, minSdk 26, targetSdk 35). The debug APK is written to
+`android/app/build/outputs/apk/debug/app-debug.apk`; a copy for device testing
+is kept at `artifacts/wrist-navigator-debug.apk` (git-ignored).
+
+Because of a Windows file-lock issue in this workspace, the verified build was
+run from a clean local clone (`%LOCALAPPDATA%\Temp\wristnav-verify`). The
+commands are identical; the clone only avoided the locked `app/build`
+directory.
 
 If Gradle fails with `AccessDeniedException` under `app/build` (seen once on
 this machine after killing a build mid-compile), a Windows handle is still open

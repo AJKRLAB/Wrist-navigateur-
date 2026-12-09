@@ -28,11 +28,15 @@ cd android
 .\gradlew.bat :app:assembleDebug
 ```
 
-Tests:
+Tests (verified 2026-12-09: 9 tests pass):
 
-- `BridgeStateTest` — state/bookkeeping.
+- `BridgeStateTest` — state/bookkeeping (4 tests).
 - `BridgeServerHttpTest` — starts the real NanoHTTPD server on an ephemeral
-  loopback port and hits every endpoint with `HttpURLConnection`.
+  loopback port and hits every endpoint with `HttpURLConnection` (5 tests,
+  including a malformed `since` cursor).
+
+The verified debug APK is available at `../artifacts/wrist-navigator-debug.apk`
+(git-ignored); package `dev.wristnav.app`, minSdk 26, targetSdk 35.
 
 Manual check with the app running:
 

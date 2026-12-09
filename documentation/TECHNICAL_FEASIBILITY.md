@@ -343,10 +343,10 @@ guard (reject fixes older than 5 s or accuracy > 50 m as "live").
 | Area | Implemented | Verified here | Still required |
 |---|---|---|---|
 | Protocol v1 | JSON Schema, JS helpers, UTF-8 byte chunking, 17 Node tests | **YES** — `node --test` | Android/Kotlin model parity in P2 |
-| Android bridge | NanoHTTPD on `127.0.0.1:8765`, `/v1/ping`, `/v1/state`, `/v1/route/{id}`, JVM HTTP test | **PARTIAL** — JVM endpoint test, not yet a device run | Build/test on this machine; real phone + side service |
+| Android bridge | NanoHTTPD on `127.0.0.1:8765`, `/v1/ping`, `/v1/state`, `/v1/route/{id}`, JVM HTTP tests | **PARTIAL** — 9 JVM tests pass and APK builds; not yet a device run | Real phone + side service |
 | Watch side service | ZML `BaseSideService`, fetch loopback, ping/state/route methods | **NO** — builds only | Real Zepp app: loopback reachability, cleartext, lifetime |
 | Watch UI | Status page, nav shell, **CANVAS benchmark** with 300 streets | **NO** — builds only | Real watch: fps, memory, 5-minute stability |
-| Toolchain | Node 22.23.2, Zeus 1.10.3, JDK 17.0.21.1, SDK 35, Gradle 8.9 | **YES** — versions and watch build | Android build/test; `zeus preview` install |
+| Toolchain | Node 22.23.2, Zeus 1.10.3, JDK 17.0.21.1, SDK 35, Gradle 8.9 | **YES** — watch build, 9 Android tests, debug APK | `zeus preview` install |
 | Backend | Andorra OSRM foot/bike/car, Photon, raster tiles, compose + script | **NO** — Docker absent | `docker compose` smoke tests |
 
 **Do not promote any of these to phase gates until the device rows pass.** The

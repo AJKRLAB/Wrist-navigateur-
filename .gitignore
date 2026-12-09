@@ -38,6 +38,9 @@ backend/.env
 .env.*
 !.env.example
 
+# Locally built APK copied for testing (not committed)
+artifacts/
+
 # Logs and coverage
 *.log
 coverage/
