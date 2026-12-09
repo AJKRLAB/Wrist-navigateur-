@@ -101,8 +101,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun startNavigation() {
-        state.navSeq++
-        val seq = state.navSeq
+        val seq = state.nextSeq()
         state.setNavState("""{"state":"navigating","seq":$seq}""", seq)
     }
 
@@ -140,9 +139,8 @@ class MainActivity : ComponentActivity() {
 
                 state.setRoute(routeJson.getString("routeId"), routeJson.toString())
                 state.setBundle(bundle.toString())
-                state.navSeq++
-                val seq = state.navSeq
-                state.setNavState(nav?.toString() ?: """{"state":"navigating","seq":0}""", seq)
+                val seq = state.nextSeq()
+                state.setNavState(nav?.toString() ?: """{"state":"navigating","seq":$seq}""", seq)
                 Log.i("WnMain", "search done routeId=${routeJson.getString("routeId")} " +
                     "dist=${routeJson.optDouble("distance")}m streets=${streets.size}")
             } catch (e: Exception) {

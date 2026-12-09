@@ -78,6 +78,11 @@ class BridgeState {
 
     fun navStateJson(): Pair<Int, String> = synchronized(lock) { navSeq to navJson }
 
+    fun nextSeq(): Int = synchronized(lock) {
+        navSeq += 1
+        navSeq
+    }
+
     fun snapshot(): Snapshot = synchronized(lock) {
         Snapshot(
             running = running,

@@ -1,11 +1,12 @@
 package dev.wristnav.app.navigation
 
 import android.util.Log
-import com.squareup.okhttp3.OkHttpClient
-import com.squareup.okhttp3.Request
+import okhttp3.OkHttpClient
+import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.TimeUnit
+import kotlin.math.roundToInt
 
 /**
  * Wrist Navigator — Android route repository.
@@ -452,7 +453,7 @@ class RouteRepository private constructor(
         val clamped = distanceAlong.coerceIn(0.0, total)
         val steps = route.getJSONArray("steps")
         val starts = MutableList(steps.length()) { 0.0 }
-        for (i in steps.indices) {
+        for (i in 0 until steps.length()) {
             val gi = steps.getJSONObject(i).optInt("geometryIndex", 0).coerceAtLeast(0).coerceAtMost(cumulative.size - 1)
             starts[i] = cumulative[gi]
         }
