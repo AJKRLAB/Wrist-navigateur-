@@ -1,0 +1,52 @@
+{
+  "routeId": "route_demo_001",
+  "profile": "foot",
+  "destination": {
+    "name": "Café de la Paix",
+    "address": "5 Place de l'Opéra, Paris",
+    "lat": 48.8566,
+    "lon": 2.3600
+  },
+  "distance": 573.4,
+  "duration": 430,
+  "geometry": [
+    [48.8566, 2.3522],
+    [48.8566, 2.3550],
+    [48.8566, 2.3580],
+    [48.8566, 2.3600]
+  ],
+  "steps": [
+    {
+      "index": 0,
+      "type": "depart",
+      "modifier": "none",
+      "instruction": "Start walking east",
+      "distance": 203,
+      "duration": 152,
+      "geometryIndex": 0,
+      "location": [48.8566, 2.3522]
+    },
+    {
+      "index": 1,
+      "type": "turn",
+      "modifier": "left",
+      "instruction": "Turn left onto Rue de la Paix",
+      "distance": 370,
+      "duration": 278,
+      "geometryIndex": 2,
+      "location": [48.8566, 2.3580]
+    },
+    {
+      "index": 2,
+      "type": "arrive",
+      "modifier": "none",
+      "instruction": "Arrive at destination",
+      "distance": 0,
+      "duration": 0,
+      "geometryIndex": 3,
+      "location": [48.8566, 2.3600]
+    }
+  ],
+  "createdAt": 1765300000000,
+  "alternatives": 0
+}

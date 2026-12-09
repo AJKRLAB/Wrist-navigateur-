@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wristnavigator.local/schema/v1.json",
+  "title": "Wrist Navigator protocol v1",
+  "description": "Phone <-> side service <-> watch messages. Geometry is [latitude, longitude] in WGS-84 degrees.",
+  "allOf": [
+    { "$ref": "#/$defs/envelope" },
+    {
+      "if": { "properties": { "type": { "const": "route_push" } }, "required": ["type"] },
+      "then": { "properties": { "payload": { "$ref": "#/$defs/route" } } }
+    },
+    {
+      "if": { "properties": { "type": { "const": "route_commit" } }, "required": ["type"] },
+      "then": { "properties": { "payload": { "$ref": "#/$defs/route" } } }
+    },
+    {
+      "if": { "properties": { "type": { "const": "route_chunk" } }, "required": ["type"] },
+      "then": { "properties": { "payload": { "$ref": "#/$defs/chunk" } } }
+    },
+    {
+      "if": { "properties": { "type": { "const": "location" } }, "required": ["type"] },
+      "then": { "properties": { "payload": { "$ref": "#/$defs/location" } } }
+    },
+    {
+      "if": { "properties": { "type": { "const": "nav_state" } }, "required": ["type"] },
+      "then": { "properties": { "payload": { "$ref": "#/$defs/navState" } } }
+    },
+    {
+      "if": { "properties": { "type": { "const": "error" } }, "required": ["type"] },
+      "then": { "properties": { "payload": { "$ref": "#/$defs/error" } } }
+    }
+  ],
+  "$defs": {
+    "envelope": {
+      "type": "object",
+      "required": ["v", "type", "id", "ts", "payload"],
+      "additionalProperties": false,
+      "properties": {
+        "v": { "const": 1 },
+        "type": {
+          "enum": [
+            "hello",
+            "hello_ack",
+            "watch_ready",
+            "heartbeat",
+            "ack",
+            "route_push",
+            "route_chunk",
+            "route_commit",
+            "location",
+            "nav_state",
+            "off_route",
+            "reroute_request",
+            "reroute_result",
+            "error"
+          ]
+        },
+        "id": { "type": "string", "minLength": 8, "maxLength": 64 },
+        "ts": { "type": "integer", "minimum": 0, "description": "Unix epoch milliseconds" },
+        "seq": { "type": "integer", "minimum": 0, "description": "Monotonic per sender; used for dedupe/order" },
+        "replyTo": { "type": "string", "minLength": 8, "maxLength": 64 },
+        "payload": { "type": "object" }
+      }
+    },
+    "latLon": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": [
+        { "type": "number", "minimum": -90, "maximum": 90 },
+        { "type": "number", "minimum": -180, "maximum": 180 }
+      ]
+    },
+    "destination": {
+      "type": "object",
+      "required": ["name", "lat", "lon"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "maxLength": 120 },
+        "address": { "type": "string", "maxLength": 240 },
+        "lat": { "type": "number", "minimum": -90, "maximum": 90 },
+        "lon": { "type": "number", "minimum": -180, "maximum": 180 }
+      }
+    },
+    "step": {
+      "type": "object",
+      "required": ["index", "type", "instruction", "distance", "duration", "geometryIndex"],
+      "properties": {
+        "index": { "type": "integer", "minimum": 0 },
+        "type": {
+          "enum": [
+            "depart", "turn", "continue", "merge", "fork", "roundabout",
+            "end_of_road", "arrive", "off_route", "notification", "unknown"
+          ]
+        },
+        "modifier": {
+          "enum": [
+            "left", "slight_left", "sharp_left", "right", "slight_right",
+            "sharp_right", "straight", "uturn", "none"
+          ]
+        },
+        "instruction": { "type": "string", "maxLength": 160 },
+        "distance": { "type": "number", "minimum": 0, "description": "Meters to the maneuver" },
+        "duration": { "type": "number", "minimum": 0 },
+        "geometryIndex": { "type": "integer", "minimum": 0 },
+        "location": { "$ref": "#/$defs/latLon" }
+      }
+    },
+    "route": {
+      "type": "object",
+      "required": ["routeId", "profile", "destination", "distance", "duration", "geometry", "steps", "createdAt"],
+      "additionalProperties": false,
+      "properties": {
+        "routeId": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "profile": { "enum": ["foot", "bike", "car"] },
+        "destination": { "$ref": "#/$defs/destination" },
+        "distance": { "type": "number", "minimum": 0, "description": "Meters" },
+        "duration": { "type": "number", "minimum": 0, "description": "Seconds" },
+        "geometry": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/$defs/latLon" }
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/step" }
+        },
+        "createdAt": { "type": "integer", "minimum": 0 },
+        "alternatives": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "location": {
+      "type": "object",
+      "required": ["lat", "lon", "accuracy", "ts", "source"],
+      "additionalProperties": false,
+      "properties": {
+        "lat": { "type": "number", "minimum": -90, "maximum": 90 },
+        "lon": { "type": "number", "minimum": -180, "maximum": 180 },
+        "accuracy": { "type": "number", "minimum": 0, "description": "Meters, 68% confidence" },
+        "altitude": { "type": "number" },
+        "heading": { "type": "number", "minimum": 0, "maximum": 360 },
+        "speed": { "type": "number", "minimum": 0, "description": "Meters/second" },
+        "ts": { "type": "integer", "minimum": 0 },
+        "source": { "enum": ["phone", "watch"] }
+      }
+    },
+    "navState": {
+      "type": "object",
+      "required": ["state", "seq"],
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "enum": [
+            "idle", "waiting_for_phone", "connecting", "route_received", "ready",
+            "navigating", "recalculating", "off_route", "gps_unavailable",
+            "connection_lost", "arrived", "stopped", "error"
+          ]
+        },
+        "seq": { "type": "integer", "minimum": 0 },
+        "routeId": { "type": "string" },
+        "stepIndex": { "type": "integer", "minimum": 0 },
+        "nextStep": { "$ref": "#/$defs/step" },
+        "distanceToNext": { "type": "number", "minimum": 0 },
+        "remainingDistance": { "type": "number", "minimum": 0 },
+        "remainingDuration": { "type": "number", "minimum": 0 },
+        "etaEpochMs": { "type": "integer", "minimum": 0 },
+        "offRoute": { "type": "boolean" },
+        "location": { "$ref": "#/$defs/location" },
+        "message": { "type": "string", "maxLength": 160 }
+      }
+    },
+    "chunk": {
+      "type": "object",
+      "required": ["transferId", "routeId", "index", "total", "data"],
+      "additionalProperties": false,
+      "properties": {
+        "transferId": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "routeId": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "index": { "type": "integer", "minimum": 0 },
+        "total": { "type": "integer", "minimum": 1 },
+        "data": { "type": "string", "description": "Base64 chunk of UTF-8 JSON route" }
+      }
+    },
+    "error": {
+      "type": "object",
+      "required": ["code", "message"],
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "enum": [
+            "bad_request", "unsupported_version", "not_found", "stale_location",
+            "route_too_large", "transfer_incomplete", "timeout", "internal"
+          ]
+        },
+        "message": { "type": "string", "maxLength": 240 },
+        "retryable": { "type": "boolean" }
+      }
+    }
+  }
+}
