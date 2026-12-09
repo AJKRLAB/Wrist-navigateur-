@@ -12,10 +12,11 @@ verified. Emulator output is not proof of watch behavior.
 | Suite | Command | Expected | Status |
 |---|---|---|---|
 | Protocol + geo | `node --test shared/geo/test/geo.test.mjs shared/protocol/test/protocol.test.mjs` | 17 pass, 0 fail | **PASS** |
+| Config files | `python scripts/check-config.py` | `Config check OK` | **PASS** (requires PyYAML) |
 | Android unit + HTTP | `android\gradlew.bat :app:testDebugUnitTest` | 9 tests pass (`BridgeStateTest` 4, `BridgeServerHttpTest` 5) | **PASS** |
 | Watch build | `cd watch; npx zeus build` | `.zab` in `watch/dist/` | **PASS** |
 | Android APK | `android\gradlew.bat :app:assembleDebug` | `app-debug.apk` | **PASS** |
-| CI | GitHub Actions `ci.yml` | all three jobs green | **NOT TESTED** (no remote yet) |
+| CI | GitHub Actions `ci.yml` | all four jobs green | **NOT TESTED** (no remote yet) |
 
 The Android HTTP test starts NanoHTTPD on an ephemeral loopback port and calls
 `/v1/ping`, `/v1/state`, `/v1/route/{id}`, an unknown route, and a malformed
