@@ -1,0 +1,43 @@
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Editors
+.idea/
+.vscode/
+*.swp
+
+# Node / Zepp OS
+node_modules/
+watch/dist/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Android / Gradle
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.kotlin/
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# Local agent/tool config (not part of the app)
+.kilo/
+
+# Local toolchains and scratch data
+.tools/
+backend/data/
+backend/photon-data/
+backend/.env
+.env
+.env.*
+!.env.example
+
+# Logs and coverage
+*.log
+coverage/

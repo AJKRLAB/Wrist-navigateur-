@@ -1,0 +1,82 @@
+# Wrist Navigator
+
+Phone-guided navigation for the **Amazfit Active 2 Premium** (Zepp OS 5 / API_LEVEL 4.2):
+an Android companion app, a native Zepp OS Mini Program, and a phone↔watch link that
+carries route, location and turn-by-turn state.
+
+> Status: **Phase 1 — spikes implemented, real-device validation pending.** There is
+> no product navigation UI yet. The plan is frozen only after the bridge and
+> watch-rendering spikes pass on real hardware.
+
+## What exists now
+
+| Piece | State |
+|---|---|
+| Protocol v1 (envelope, route chunks, freshness, error codes) | **Implemented**, 17 Node tests pass |
+| Android bridge server (`127.0.0.1:8765`, `/v1/ping`, `/v1/state`, `/v1/route/{id}`) | **Implemented**, JVM HTTP tests; device run pending |
+| Watch side service (ZML, fetch loopback, ping/state/route) | **Implemented**, builds; real-device run pending |
+| Watch shell + bridge status page | **Implemented**, builds; real-device run pending |
+| CANVAS render benchmark (300 streets, live fps/draw time) | **Implemented**, builds; real-device measurement pending |
+| Android navigation app / MapLibre / routing UI | **Not started** (Phase 2, after the gate) |
+| Backend dev stack (OSRM, Photon, raster tiles) | **Experimental**, compose written; Docker absent, untested |
+
+Nothing is called "working" until it runs on the real watch. The bridge and canvas
+spikes are the gate to Phase 2.
+
+## Documents
+
+| File | Purpose |
+|---|---|
+| [`PLAN.md`](PLAN.md) | Living implementation plan, task IDs, statuses, gates |
+| [`ROADMAP.md`](ROADMAP.md) | One-page phase view |
+| [`documentation/ARCHITECTURE.md`](documentation/ARCHITECTURE.md) | Draft ADR: bridge, map tiers, routing, module boundaries |
+| [`documentation/TECHNICAL_FEASIBILITY.md`](documentation/TECHNICAL_FEASIBILITY.md) | Verified vs unverified capabilities, architecture, risks |
+| [`documentation/DEVELOPMENT.md`](documentation/DEVELOPMENT.md) | Pinned toolchain, build/run/install commands |
+| [`documentation/COMMUNICATION_PROTOCOL.md`](documentation/COMMUNICATION_PROTOCOL.md) | Bridge protocol v1 and HTTP endpoints |
+| [`android/README.md`](android/README.md) | Android bridge spike and tests |
+| [`watch/README.md`](watch/README.md) | Watch pages, build, developer-mode install |
+| [`backend/README.md`](backend/README.md) | Self-hosted Andorra dev stack |
+| [`shared/README.md`](shared/README.md) | Protocol/geo helpers and fixtures |
+| [`PLAN_FIRST_PROMPT.md`](PLAN_FIRST_PROMPT.md) | Agent workflow prompt (plan first, then execute) |
+
+## Key feasibility findings (short version)
+
+- The official phone link is **Android app ↔ Side Service (JS in the Zepp app) ↔ watch**.
+  There is **no official API** for a native Android app to talk to a Mini Program directly.
+- The watch **cannot run GPS in the background** (`App Service` forbids high-power sensors),
+  and the system exits the app 10 s after the screen turns off. Navigation must keep the
+  watch screen on, and the phone should be the primary GPS source.
+- The watch has **no native map component**; a map must be rendered with `CANVAS`
+  (vector streets) or converted raster tiles. This is a measured spike, not an assumption.
+- Public OSM tile servers forbid bulk/offline downloads; offline maps need a self-hosted
+  or explicitly authorized tile source. Public Nominatim is only for low-volume manual search.
+
+## Repository layout
+
+```
+android/        Android app (Kotlin + Compose; Phase 1 bridge spike)
+watch/          Zepp OS Mini Program (Zeus CLI, API 4.2, target Active 2)
+shared/         Protocol schemas, geo helpers, shared tests
+backend/        Optional self-hosted dev stack (OSRM, tiles, Photon)
+documentation/  Feasibility, development, protocol, architecture, testing
+assets/         Icons and future screenshots
+```
+
+## Quick verification
+
+```powershell
+# Protocol + geo tests
+node --test shared/geo/test/geo.test.mjs shared/protocol/test/protocol.test.mjs
+
+# Watch package
+cd watch; npm install; npx zeus build
+
+# Android (after JDK 17 + SDK 35, see documentation/DEVELOPMENT.md)
+cd android; .\gradlew.bat :app:testDebugUnitTest :app:assembleDebug
+```
+
+## Next gate
+
+`P1-03` loopback bridge spike and `P1-05` watch render spike must pass on the real
+watch — see `PLAN.md` §1. If loopback fails, the documented fallbacks are an HTTPS
+relay or the experimental BLE GATT path.
